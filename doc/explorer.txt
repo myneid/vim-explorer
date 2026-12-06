@@ -1,0 +1,34 @@
+*explorer.txt*  VSCode-style file explorer sidebar for Vim 9
+
+COMMANDS                                                   *explorer-commands*
+
+:Explorer [dir]      Open the sidebar (rooted at [dir] or the cwd).  *:Explorer*
+:ExplorerToggle      Toggle the sidebar.                       *:ExplorerToggle*
+:ExplorerFocus       Jump into the sidebar.                     *:ExplorerFocus*
+:ExplorerReveal      Show the current file in the tree.        *:ExplorerReveal*
+:ExplorerFind [dir]  Fuzzy "Go to File" popup.                   *:ExplorerFind*
+:ExplorerGrep        Search in files (Rg, Ag or vimgrep).        *:ExplorerGrep*
+:ExplorerClose       Close the sidebar.                         *:ExplorerClose*
+
+MOUSE                                                         *explorer-mouse*
+
+Click a folder to toggle it or a file to open it. The icons in the top row are
+search in files, new file, new folder, refresh and collapse all. Click the
+"Search files…" box to open the finder. In the finder, click a result to
+open it, scroll with the wheel, and click outside to close it.
+
+KEYS                                                           *explorer-keys*
+
+Press ? in the tree for the list. See README.md for the table.
+
+FINDER KEYS                                             *explorer-finder-keys*
+
+<CR> open   <C-v> vsplit   <C-x>/<C-s> split   <C-t> tab
+<C-n>/<C-j>/<Down>/<Tab> next   <C-p>/<C-k>/<Up>/<S-Tab> previous
+<C-u> clear   <C-w> delete word   <C-r> re-index   <Esc> close
+
+OPTIONS                                                     *explorer-options*
+
+See README.md. All colours are |:hi-default| groups named Explorer*.
+
+ vim:tw=78:ft=help:norl:

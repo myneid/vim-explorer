@@ -1,0 +1,79 @@
+# vim-explorer
+
+A VSCode-style file explorer sidebar for Vim 9 (Vim9script, no Neovim needed).
+It is the first piece of a planned bundle of plugins that bring VSCode's everyday features to Vim.
+
+```
+ MY-PROJECT          󰈞     
+    Search files…        ^P      ← click: fuzzy "Go to File" palette
+
+   app                     ●     ← folders show a dot if anything inside changed
+ │    Http
+ │ │    UserController.php  M
+   resources
+    package.json              
+    README.md               U
+```
+
+## Features
+
+- **Sidebar**: Nerd Font / codicon icons in per-filetype colours, indent guides, chevrons, a VSCode-like background, and a highlighted current file that follows the buffer you're editing.
+- **Mouse**: click a folder to toggle it or a file to open it. The toolbar buttons are search in files, new file, new folder, refresh and collapse all. The **Search files…** box opens the finder.
+- **Go to File palette** (`:ExplorerFind`, `<C-p>`): a popup with live fuzzy matching (Vim's `matchfuzzypos`), file icons, highlighted matches, and recently opened files first. Indexing runs asynchronously with `rg`, falling back to `fd`, then `git`, then `find`. Click a result or use `<CR>` / `<C-v>` / `<C-x>` / `<C-t>`. Set `g:explorer_finder = 'fzf'` to use fzf.vim's `:Files` instead.
+- **Git status**: runs `git status` asynchronously and shows M / U / A / D / R / conflict badges, coloured like VSCode.
+- **Image preview**: in Wink, kitty and Ghostty (including inside tmux), resting the cursor on an image shows it in a popup next to the tree, using the kitty graphics protocol. JPG, HEIC and other formats are converted with macOS `sips`.
+- **File operations**: new file or folder, rename or move (open buffers follow the file), delete to the macOS Trash, copy path, reveal in Finder.
+- **Plays nicely**: other buffers can't take over the tree window, `:q` in the last editor window quits Vim, and `vim somedir` opens the tree instead of netrw.
+
+## Install (vim-plug)
+
+```vim
+Plug 'myneid/vim-explorer'
+
+nnoremap <silent> <C-n> :ExplorerToggle<CR>
+nnoremap <silent> <C-p> :ExplorerFind<CR>
+nnoremap <silent> <leader>e :ExplorerReveal<CR>
+```
+
+Icons pick a style automatically. In Wink (0.10.5 and later), kitty, Ghostty and WezTerm, which ship Nerd Font symbols built in, you get full file-type icons. In iTerm and Terminal you get a set built from plain Unicode symbols (`▸ ▾ ● ⌕ ↻`) that any font can draw, with a coloured dot for each file type. If your font is Nerd-patched, set `g:explorer_icons = 'nerd'` to force full icons.
+
+Image previews use kitty's Unicode placeholders, so they also work inside tmux. They need `set -g allow-passthrough on` in your tmux.conf, and the outer terminal is detected through `tmux show-environment TERM_PROGRAM`.
+
+## Keys in the tree
+
+| key | action |
+|---|---|
+| `<CR>` `o` click | open file / toggle folder |
+| `l` / `h` | expand / collapse (h on a file collapses its parent) |
+| `s` `i` `t` | open in vsplit / split / tab |
+| `p` | preview (keep focus in tree) |
+| `a` / `A` | new file (end with `/` for a folder) / new folder |
+| `r` | rename / move |
+| `D` | delete (Trash) |
+| `yy` / `yr` | copy absolute / relative path |
+| `f` `<C-p>` | Go to File |
+| `S` | search in files (`:Rg`, `:Ag` or vimgrep) |
+| `R` `H` `W` | refresh / toggle hidden / collapse all |
+| `P` `u` `C` | go to parent / root up / set root here |
+| `O` | reveal in Finder |
+| `q` `?` | close / help |
+
+## Options
+
+| option | default | |
+|---|---|---|
+| `g:explorer_width` | `32` | sidebar width |
+| `g:explorer_show_hidden` | `1` | show dotfiles |
+| `g:explorer_ignore` | `['.git', '.DS_Store', '.svn', '.hg', '*.sw[po]', '*~']` | globs to hide |
+| `g:explorer_icons` | `'auto'` | `'nerd'`, `'unicode'` or `'ascii'` |
+| `g:explorer_style_splits` | `1` | thin dim split line when no colorscheme is set |
+| `g:explorer_git` | `1` | git status badges |
+| `g:explorer_follow` | `1` | reveal the current buffer in the tree |
+| `g:explorer_open_on_start` | `1` | open when Vim starts with no file or a directory |
+| `g:explorer_hijack_netrw` | `1` | open directories in the tree instead of netrw |
+| `g:explorer_image_preview` | `1` | image preview over the kitty graphics protocol |
+| `g:explorer_cell_px` | `[10, 20]` | terminal cell size in pixels, used to size image previews |
+| `g:explorer_finder` | `'popup'` | `'popup'` or `'fzf'` |
+| `g:explorer_grep` | `''` | command for the grep button (auto: Rg > Ag > vimgrep) |
+
+All colours are `Explorer*` highlight groups defined with `hi default`, so you can override any of them, for example `hi ExplorerNormal ctermbg=235`.
