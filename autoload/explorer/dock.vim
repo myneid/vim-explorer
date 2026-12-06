@@ -7,7 +7,7 @@ import autoload 'explorer/icons.vim'
 import autoload 'explorer/git.vim'
 
 const BUFNAME = 'explorer://activity'
-const WIDTH = 3
+const WIDTH = 4   # marker + icon + space (wide icons span icon+space) + gap
 
 # [id, nerd glyph, unicode glyph, ascii, label]
 const items = [
@@ -142,6 +142,9 @@ def OpenView(id: string): bool
       return false
     endif
     if empty(GitWins())
+      # git-changes finds the repo from the current buffer, so run it from
+      # the editor area, not from the bar or another sidebar
+      explorer#FocusEditor()
       git_changes#Toggle()
     endif
     if empty(GitWins())
@@ -255,7 +258,7 @@ export def Render()
 
   for it in items
     const active = shown && it[0] == view
-    add(lines, (active ? '▎' : ' ') .. Glyph(it) .. ' ')
+    add(lines, (active ? '▎' : ' ') .. Glyph(it) .. '  ')
     const ln = len(lines)
     rows[ln] = it[0]
     if active
@@ -280,7 +283,7 @@ export def Render()
     add(lines, '')
   endwhile
   for it in bottom
-    add(lines, ' ' .. Glyph(it) .. ' ')
+    add(lines, ' ' .. Glyph(it) .. '  ')
     rows[len(lines)] = it[0]
     add(props, [len(lines), 2, len(Glyph(it)), 'ExplorerActivityIcon'])
   endfor
