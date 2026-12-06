@@ -49,7 +49,7 @@ def Highlights()
   hi default ExplorerActivityIcon   ctermfg=244 guifg=#858585
   hi default ExplorerActivityActive ctermfg=255 guifg=#ffffff
   hi default ExplorerActivityMarker ctermfg=33 guifg=#0078d4
-  hi default ExplorerActivityBadge  cterm=bold ctermfg=75 gui=bold guifg=#4daafc
+  hi default ExplorerActivityBadge  cterm=bold ctermfg=231 ctermbg=25 gui=bold guifg=#ffffff guibg=#0078d4
 
   hi default ExplorerFinderNormal ctermfg=252 ctermbg=235 guifg=#cccccc guibg=#252526
   hi default ExplorerFinderBorder ctermfg=240 ctermbg=235 guifg=#454545 guibg=#252526

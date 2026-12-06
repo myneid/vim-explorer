@@ -95,6 +95,14 @@ export def Refresh()
   Render()
 enddef
 
+# Re-read `git status` and redraw the badge (git-changes calls this after
+# staging or committing, which don't fire any autocommand).
+export def RefreshCount()
+  if BarWin() != -1
+    git.Refresh(getcwd(), () => Render())
+  endif
+enddef
+
 # Hide the panel but keep the bar (what `q` does in a view).
 export def Collapse()
   CloseView(view)
@@ -273,7 +281,8 @@ export def Render()
     # the spacer row under an icon carries its badge (changed-file count)
     var badge = ''
     if it[0] == 'git' && changes > 0
-      badge = changes > 99 ? '99' : string(changes)
+      # a pill like VSCode's: " 5 ", " 12 ", "99+"
+      badge = changes > 99 ? '99+' : ' ' .. changes .. ' '
     endif
     add(lines, badge == '' ? '' : repeat(' ', WIDTH - len(badge)) .. badge)
     if badge != ''
@@ -345,7 +354,7 @@ enddef
 # Keep the badge current as files change.
 augroup ExplorerDock
   autocmd!
-  autocmd BufWritePost,FocusGained,ShellCmdPost * if BarWin() != -1 | git.Refresh(getcwd(), () => Render()) | endif
+  autocmd BufWritePost,FocusGained,ShellCmdPost,CursorHold * RefreshCount()
   autocmd VimResized,WinResized * if BarWin() != -1 | Render() | endif
   autocmd WinClosed * timer_start(0, (_) => Sync())
 augroup END
