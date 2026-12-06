@@ -24,6 +24,19 @@ export def Open(dir: string = '')
   elseif root == ''
     SetRoot(getcwd())
   endif
+  if explorer#dock#Enabled()
+    explorer#dock#Show('explorer')
+  else
+    OpenPanel()
+  endif
+enddef
+
+# Open just the tree panel (the dock calls this; without the activity bar
+# Open() does).
+export def OpenPanel()
+  if root == ''
+    SetRoot(getcwd())
+  endif
   if IsOpen()
     win_gotoid(WinId())
   else
@@ -34,18 +47,29 @@ export def Open(dir: string = '')
 enddef
 
 export def Toggle()
-  if IsOpen()
-    Close()
+  const from = win_getid()
+  if explorer#dock#Enabled()
+    explorer#dock#Toggle()
+  elseif IsOpen()
+    ClosePanel()
   else
-    const from = win_getid()
-    Open()
-    if g:explorer_follow && IsEditor(from)
-      win_gotoid(from)
-    endif
+    OpenPanel()
+  endif
+  if g:explorer_follow && IsEditor(from) && win_id2win(from) != 0
+    win_gotoid(from)
   endif
 enddef
 
+# `q` / :ExplorerClose: with the activity bar, hide the panel but keep the bar.
 export def Close()
+  if explorer#dock#Enabled() && explorer#dock#View() == 'explorer'
+    explorer#dock#Collapse()
+  else
+    ClosePanel()
+  endif
+enddef
+
+export def ClosePanel()
   const w = WinId()
   if w == -1
     return
@@ -100,6 +124,10 @@ export def OpenPath(path: string, how: string = 'edit')
   win_gotoid(target)
   const cmd = {edit: 'confirm edit', split: 'split', vsplit: 'vsplit', tab: 'tabedit'}
   execute get(cmd, how, 'confirm edit') .. ' ' .. fnameescape(path)
+enddef
+
+export def DockViews(lead: string, _: string, _: number): list<string>
+  return ['explorer', 'git', 'prs', 'search']->filter((_, v) => v =~ '^' .. lead)
 enddef
 
 export def FocusEditor()
@@ -246,7 +274,6 @@ def Autocmds()
     autocmd BufEnter * OnBufEnter()
     autocmd BufWinEnter * GuardWindow()
     autocmd WinLeave * if IsEditor(win_getid()) | last_editor = win_getid() | endif
-    autocmd QuitPre * OnQuitPre()
     autocmd WinResized * if index(v:event.windows, WinId()) >= 0 | Render() | endif
     autocmd VimResized * if IsOpen() | Render() | endif
     autocmd BufWritePost,FocusGained,ShellCmdPost * if IsOpen() | Refresh() | endif
@@ -297,17 +324,24 @@ def GuardWindow()
   })
 enddef
 
-# Quitting the last editor window also closes the tree, so :q / :wq exit Vim.
-def OnQuitPre()
-  const tw = WinId()
-  if tw == -1 || getwinvar(0, 'explorer_tree', 0)
+# Quitting the last editor window also closes the tree, the activity bar and
+# any other sidebar panels (git changes, pull requests), so :q / :wq exit Vim.
+export def OnQuitPre()
+  const cur = win_getid()
+  if !IsEditor(cur)
     return
   endif
-  const editors = gettabinfo(tabpagenr())[0].windows->filter((_, w) => IsEditor(w))
-  if len(editors) == 1 && editors[0] == win_getid()
-    explorer#kitty#Clear()
-    win_execute(tw, 'close')
+  var wins = gettabinfo(tabpagenr())[0].windows
+  var editors = copy(wins)->filter((_, w) => IsEditor(w))
+  if len(editors) != 1 || editors[0] != cur
+    return
   endif
+  explorer#kitty#Clear()
+  for w in wins
+    if w != cur && getbufvar(winbufnr(w), '&buftype') == 'nofile'
+      win_execute(w, 'close')
+    endif
+  endfor
 enddef
 
 # ── tree model ───────────────────────────────────────────────────────────────
@@ -555,7 +589,10 @@ def OnCursorMoved()
 enddef
 
 def RefreshGit()
-  git.Refresh(root, () => Render())
+  git.Refresh(root, () => {
+    Render()
+    explorer#dock#Refresh()
+  })
 enddef
 
 def IndexOf(path: string): number
@@ -911,8 +948,9 @@ export def OnVimEnter()
     return
   endif
   if argc() == 0 && line2byte('$') == -1
+    const editor = win_getid()
     Open()
-    wincmd p
+    win_gotoid(editor)
   elseif argc() == 1 && isdirectory(argv(0))
     HijackDir()
   endif

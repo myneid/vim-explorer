@@ -17,6 +17,9 @@ It is the first piece of a planned bundle of plugins that bring VSCode's everyda
 
 ## Features
 
+- **Activity bar**: a slim strip of icons at the far left, as in VSCode, for **Explorer**, **Search**, **Source Control** and **Pull Requests**. Click one to swap the sidebar; click the active one to hide the sidebar and keep just the bar. Source Control shows the number of changed files under its icon. Source Control is [vim-git-changes](https://github.com/myneid/vim-git-changes), if you have it installed.
+- **Pull Requests view**: open PRs from `gh`, grouped into *This branch*, *Waiting for my review*, *Created by me* and *All open*, with check (✓ ✗ ●) and review status. Open a PR to see its description, checks and files, then `d` for the diff, `<CR>` on a file to jump to its diff, `c` to check out the branch, `b` to open it in the browser or `m` to merge (each asks first where it changes something).
+
 - **Sidebar**: Nerd Font / codicon icons in per-filetype colours, indent guides, chevrons, a VSCode-like background, and a highlighted current file that follows the buffer you're editing.
 - **Mouse**: click a folder to toggle it or a file to open it. The toolbar buttons are search in files, new file, new folder, refresh and collapse all. The **Search files…** box opens the finder.
 - **Go to File palette** (`:ExplorerFind`, `<C-p>`): a popup with live fuzzy matching (Vim's `matchfuzzypos`), file icons, highlighted matches, and recently opened files first. Indexing runs asynchronously with `rg`, falling back to `fd`, then `git`, then `find`. Click a result or use `<CR>` / `<C-v>` / `<C-x>` / `<C-t>`. Set `g:explorer_finder = 'fzf'` to use fzf.vim's `:Files` instead.
@@ -38,6 +41,16 @@ nnoremap <silent> <leader>e :ExplorerReveal<CR>
 Icons pick a style automatically. In Wink (0.10.5 and later), kitty, Ghostty and WezTerm, which ship Nerd Font symbols built in, you get full file-type icons. In iTerm and Terminal you get a set built from plain Unicode symbols (`▸ ▾ ● ⌕ ↻`) that any font can draw, with a coloured dot for each file type. If your font is Nerd-patched, set `g:explorer_icons = 'nerd'` to force full icons.
 
 Image previews use kitty's Unicode placeholders, so they also work inside tmux. They need `set -g allow-passthrough on` in your tmux.conf, and the outer terminal is detected through `tmux show-environment TERM_PROGRAM`.
+
+## Activity bar
+
+| | |
+|---|---|
+| `:Dock explorer`, `:Dock git`, `:Dock prs` | show that view |
+| `:DockToggle` (`:ExplorerToggle`, `<C-n>`) | hide or show the bar and sidebar together |
+| `q` in a view | hide the sidebar, keep the bar |
+
+Set `g:explorer_activity_bar = 0` to get the plain explorer sidebar without the bar.
 
 ## Keys in the tree
 
@@ -74,6 +87,8 @@ Image previews use kitty's Unicode placeholders, so they also work inside tmux. 
 | `g:explorer_image_preview` | `1` | image preview over the kitty graphics protocol |
 | `g:explorer_cell_px` | `[10, 20]` | terminal cell size in pixels, used to size image previews |
 | `g:explorer_finder` | `'popup'` | `'popup'` or `'fzf'` |
+| `g:explorer_activity_bar` | `1` | VSCode-style activity bar |
+| `g:explorer_prs_width` | `36` | Pull Requests sidebar width |
 | `g:explorer_grep` | `''` | command for the grep button (auto: Rg > Ag > vimgrep) |
 
 All colours are `Explorer*` highlight groups defined with `hi default`, so you can override any of them, for example `hi ExplorerNormal ctermbg=235`.

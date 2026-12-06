@@ -5,6 +5,7 @@ vim9script
 var job: job = null_job
 var chunks: list<string> = []
 var status: dict<string> = {}
+var change_count: number = 0
 var toplevel_cache: dict<string> = {}
 
 # Higher wins when a folder contains several kinds of change.
@@ -21,6 +22,11 @@ export const groups: dict<string> = {
 
 export def Get(path: string): string
   return get(status, path, '')
+enddef
+
+# Number of changed paths (files, or whole untracked folders), for badges.
+export def Count(): number
+  return change_count
 enddef
 
 def Toplevel(root: string): string
@@ -65,6 +71,7 @@ enddef
 
 def Parse(top: string, OnDone: func())
   status = {}
+  change_count = 0
   const entries = split(join(chunks, ''), "\n", 1)
   var i = 0
   while i < len(entries)
@@ -82,6 +89,7 @@ def Parse(top: string, OnDone: func())
       rel = rel[: -2]
     endif
     Mark(top .. '/' .. rel, Letter(xy), top)
+    change_count += 1
   endwhile
   OnDone()
 enddef

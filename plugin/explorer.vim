@@ -19,6 +19,7 @@ g:explorer_hijack_netrw   = get(g:, 'explorer_hijack_netrw', 1)
 g:explorer_image_preview  = get(g:, 'explorer_image_preview', 1)
 g:explorer_finder         = get(g:, 'explorer_finder', 'popup')   # 'popup' or 'fzf'
 g:explorer_grep           = get(g:, 'explorer_grep', '')         # '' = auto (Rg > Ag > vimgrep)
+g:explorer_activity_bar   = get(g:, 'explorer_activity_bar', 1)  # VSCode-style icon strip at the far left
 
 # ── highlights (all `default`, so colorschemes / your vimrc can override) ────
 def Highlights()
@@ -43,6 +44,12 @@ def Highlights()
   hi default ExplorerGitRenamed  ctermfg=114 guifg=#73c991
   hi default ExplorerStatus      cterm=bold ctermfg=245 ctermbg=234 gui=bold guifg=#8a8a8a guibg=#181818
   hi default ExplorerSplit       ctermfg=236 ctermbg=NONE guifg=#2b2b2b
+
+  hi default ExplorerActivity       ctermfg=243 ctermbg=233 guifg=#858585 guibg=#181818
+  hi default ExplorerActivityIcon   ctermfg=244 guifg=#858585
+  hi default ExplorerActivityActive ctermfg=255 guifg=#ffffff
+  hi default ExplorerActivityMarker ctermfg=33 guifg=#0078d4
+  hi default ExplorerActivityBadge  cterm=bold ctermfg=75 gui=bold guifg=#4daafc
 
   hi default ExplorerFinderNormal ctermfg=252 ctermbg=235 guifg=#cccccc guibg=#252526
   hi default ExplorerFinderBorder ctermfg=240 ctermbg=235 guifg=#454545 guibg=#252526
@@ -75,6 +82,8 @@ command!                        ExplorerFocus  explorer#Focus()
 command!                        ExplorerReveal explorer#Reveal()
 command! -nargs=?               ExplorerFind   explorer#finder#Open(<q-args>)
 command!                        ExplorerGrep   explorer#Grep()
+command! -nargs=? -complete=customlist,explorer#DockViews Dock explorer#dock#Show(<q-args>)
+command!                        DockToggle     explorer#dock#Toggle()
 
 nnoremap <silent> <Plug>(ExplorerToggle) <ScriptCmd>explorer#Toggle()<CR>
 nnoremap <silent> <Plug>(ExplorerFind)   <ScriptCmd>explorer#finder#Open()<CR>
@@ -84,4 +93,5 @@ augroup ExplorerPlugin
   autocmd!
   autocmd ColorScheme * Highlights() | explorer#icons#Reset()
   autocmd VimEnter * ++nested explorer#OnVimEnter()
+  autocmd QuitPre * explorer#OnQuitPre()
 augroup END
