@@ -181,6 +181,9 @@ def FocusView()
   endif
   if w != -1
     win_gotoid(w)
+    # rebuilding the bar can make Vim share out the columns again
+    const width = view == 'git' ? get(g:, 'git_changes_width', 42) : g:explorer_width
+    execute 'vertical resize ' .. width
   endif
 enddef
 
@@ -220,7 +223,7 @@ def EnsureBar()
   setlocal winfixwidth winfixbuf nowrap nonumber norelativenumber signcolumn=no
   setlocal foldcolumn=0 nofoldenable nolist nocursorline nocursorcolumn colorcolumn=
   setlocal scrolloff=0 sidescrolloff=0 wincolor=ExplorerActivity
-  setlocal fillchars=eob:\ ,vert:\
+  &l:fillchars = 'eob: ,vert: '
   setlocal statusline=%#ExplorerActivity#
   if !get(b:, 'explorer_mapped', 0)
     nnoremap <buffer> <silent> <nowait> <LeftRelease> <ScriptCmd>OnClick()<CR>
