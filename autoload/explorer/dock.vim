@@ -16,6 +16,11 @@ const items = [
   ['git',      "", '⑂', 'G', 'Source Control'],
   ['prs',      "", '⇅', 'P', 'Pull Requests'],
 ]
+# Buttons that toggle something rather than switch the dock's view,
+# drawn below the views after a gap.
+const tools = [
+  ['agent',    "\ueb99", '✦', 'A', 'AI Agent (vim-popup-agent)'],
+]
 const bottom = [
   ['help',     "", '?', '?', 'Help'],
 ]
@@ -44,6 +49,10 @@ export def Show(which: string = '')
   endif
   if target == 'help'
     Help()
+    return
+  endif
+  if target == 'agent'
+    ToggleAgent()
     return
   endif
   if shown && target != view
@@ -82,6 +91,10 @@ enddef
 
 # Clicking an icon: switch view, or collapse the panel if it's the active one.
 export def Activate(id: string)
+  if id == 'agent'
+    ToggleAgent()
+    return
+  endif
   if id == view && shown && ViewOpen(view)
     CloseView(view)
     shown = false
@@ -195,6 +208,32 @@ def FocusView()
   endif
 enddef
 
+# ── agent ────────────────────────────────────────────────────────────────────
+
+def HasAgent(): bool
+  if !exists('*popup_agent#Toggle')
+    silent! runtime autoload/popup_agent.vim
+  endif
+  return exists('*popup_agent#Toggle')
+enddef
+
+def AgentOpen(): bool
+  return exists('*popup_agent#IsOpen') && popup_agent#IsOpen()
+enddef
+
+def ToggleAgent()
+  if !HasAgent()
+    echohl WarningMsg | echo 'The agent button needs the vim-popup-agent plugin' | echohl None
+    return
+  endif
+  # from a timer, not inside the click mapping: a terminal popup opened
+  # inside a mapping doesn't get mouse events until a key is typed
+  timer_start(0, (_) => {
+    popup_agent#Toggle()
+    timer_start(50, (_) => Render())
+  })
+enddef
+
 # ── the bar ──────────────────────────────────────────────────────────────────
 
 def BarWin(): number
@@ -291,6 +330,28 @@ export def Render()
     endif
   endfor
 
+  # a two-row gap, then the toggle buttons
+  if HasAgent()
+    add(lines, '')
+    add(lines, '')
+    var toggle_lines: list<number> = []
+    for it in tools
+      const on = it[0] == 'agent' && AgentOpen()
+      add(lines, (on ? '▎' : ' ') .. Glyph(it) .. '  ')
+      rows[len(lines)] = it[0]
+      add(toggle_lines, len(lines))
+      if on
+        add(props, [len(lines), 1, len('▎'), 'ExplorerActivityMarker'])
+      endif
+      add(props, [len(lines), on ? len('▎') + 1 : 2, len(Glyph(it)),
+        on ? 'ExplorerActivityActive' : 'ExplorerActivityIcon'])
+      add(lines, '')
+    endfor
+    # tells vim-popup-agent that a click here closes it (its popup keeps
+    # focus, so it sees the click before we do)
+    setbufvar(bufnr, 'popup_agent_toggle_lines', toggle_lines)
+  endif
+
   while len(lines) < height - len(bottom) - 1
     add(lines, '')
   endwhile
@@ -330,7 +391,7 @@ enddef
 
 def Help()
   var lines = [' Activity bar', '']
-  for it in items + bottom
+  for it in items + (HasAgent() ? tools : []) + bottom
     add(lines, $'  {Glyph(it)}  {it[4]}')
   endfor
   add(lines, '')

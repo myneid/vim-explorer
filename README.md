@@ -17,7 +17,7 @@ It is the first piece of a planned bundle of plugins that bring VSCode's everyda
 
 ## Features
 
-- **Activity bar**: a slim strip of icons at the far left, as in VSCode, for **Explorer**, **Search**, **Source Control** and **Pull Requests**. Click one to swap the sidebar; click the active one to hide the sidebar and keep just the bar. Source Control shows the number of changed files under its icon. Source Control is [vim-git-changes](https://github.com/myneid/vim-git-changes), if you have it installed.
+- **Activity bar**: a slim strip of icons at the far left, as in VSCode, for **Explorer**, **Search**, **Source Control** and **Pull Requests**. Click one to swap the sidebar; click the active one to hide the sidebar and keep just the bar. Source Control shows the number of changed files under its icon. Source Control is [vim-git-changes](https://github.com/myneid/vim-git-changes), if you have it installed. Below a gap, an **AI Agent** button opens your [vim-popup-agent](https://github.com/myneid/vim-popup-agent) window; click it again to close it.
 - **Pull Requests view**: open PRs from `gh`, grouped into *This branch*, *Waiting for my review*, *Created by me* and *All open*, with check (✓ ✗ ●) and review status. Open a PR to see its description, checks and files, then `d` for the diff, `<CR>` on a file to jump to its diff, `c` to check out the branch, `b` to open it in the browser or `m` to merge (each asks first where it changes something).
 
 - **Sidebar**: Nerd Font / codicon icons in per-filetype colours, indent guides, chevrons, a VSCode-like background, and a highlighted current file that follows the buffer you're editing.
@@ -49,6 +49,7 @@ Image previews use kitty's Unicode placeholders, so they also work inside tmux. 
 | `:Dock explorer`, `:Dock git`, `:Dock prs` | show that view |
 | `:DockToggle` (`:ExplorerToggle`, `<C-n>`) | hide or show the bar and sidebar together |
 | `q` in a view | hide the sidebar, keep the bar |
+| `:Dock agent` or the ✦ button | show or hide the AI agent popup (needs vim-popup-agent) |
 
 Set `g:explorer_activity_bar = 0` to get the plain explorer sidebar without the bar.
 

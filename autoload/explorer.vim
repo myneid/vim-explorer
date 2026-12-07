@@ -127,7 +127,7 @@ export def OpenPath(path: string, how: string = 'edit')
 enddef
 
 export def DockViews(lead: string, _: string, _: number): list<string>
-  return ['explorer', 'git', 'prs', 'search']->filter((_, v) => v =~ '^' .. lead)
+  return ['explorer', 'git', 'prs', 'search', 'agent']->filter((_, v) => v =~ '^' .. lead)
 enddef
 
 export def FocusEditor()
