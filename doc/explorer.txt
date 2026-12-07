@@ -27,6 +27,19 @@ FINDER KEYS                                             *explorer-finder-keys*
 <C-n>/<C-j>/<Down>/<Tab> next   <C-p>/<C-k>/<Up>/<S-Tab> previous
 <C-u> clear   <C-w> delete word   <C-r> re-index   <Esc> close
 
+BUFFER TABS                                              *explorer-tabs*
+                                    *:BufferNext* *:BufferPrev* *:BufferGo*
+                                                            *:BufferClose*
+Open files are shown as tabs in 'tabline' (set g:explorer_tabs = 0 to keep
+your own). Click a tab to open it, middle-click or click its × to close it
+(● marks unsaved changes). Clicks need Vim 9.2's %[Func] tabline regions.
+
+]b  [b          next / previous tab (:BufferNext, :BufferPrev)
+<leader>1-9     jump to tab N (:BufferGo N)
+<leader>x       close the tab (:BufferClose [name])
+
+g:explorer_tabs_no_maps = 1 skips these keys.
+
 OPTIONS                                                     *explorer-options*
 
 See README.md. All colours are |:hi-default| groups named Explorer*.

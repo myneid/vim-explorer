@@ -27,6 +27,7 @@ It is the first piece of a planned bundle of plugins that bring VSCode's everyda
 - **Image preview**: in Wink, kitty and Ghostty (including inside tmux), resting the cursor on an image shows it in a popup next to the tree, using the kitty graphics protocol. JPG, HEIC and other formats are converted with macOS `sips`.
 - **File operations**: new file or folder, rename or move (open buffers follow the file), delete to the macOS Trash, copy path, reveal in Finder.
 - **Plays nicely**: other buffers can't take over the tree window, `:q` in the last editor window quits Vim, and `vim somedir` opens the tree instead of netrw.
+- **Buffer tabs**: your open files as VSCode-style tabs across the top, drawn in Vim's own tabline (no extra window, so it can't upset your layout like minibufexpl-style bars). Each tab has the file's icon, its name (plus its folder when two files share a name) and a `×` to close it, which turns into `●` while the file has unsaved changes. Click a tab to open it in the editor (even from the sidebar), middle-click to close it. Tabs start above the editor, past the sidebar, and scroll to keep the current one in view. Needs Vim 9.2's clickable tabline for the mouse; the keys work anywhere.
 
 ## Install (vim-plug)
 
@@ -52,6 +53,17 @@ Image previews use kitty's Unicode placeholders, so they also work inside tmux. 
 | `:Dock agent` or the ✦ button | show or hide the AI agent popup (needs vim-popup-agent) |
 
 Set `g:explorer_activity_bar = 0` to get the plain explorer sidebar without the bar.
+
+## Buffer tabs
+
+| | |
+|---|---|
+| click / middle-click / click `×` | open / close / close |
+| `]b` `[b` (`:BufferNext`, `:BufferPrev`) | next / previous tab |
+| `<leader>1` … `<leader>9` (`:BufferGo N`) | jump to tab N |
+| `<leader>x` (`:BufferClose [name]`) | close the tab; its windows show the next tab, and it asks before dropping unsaved changes |
+
+Set `g:explorer_tabs = 0` to keep your own tabline, or `g:explorer_tabs_no_maps = 1` to skip the default keys. If you use airline, turn its tabline off: `let g:airline#extensions#tabline#enabled = 0`.
 
 ## Keys in the tree
 
@@ -89,6 +101,7 @@ Set `g:explorer_activity_bar = 0` to get the plain explorer sidebar without the 
 | `g:explorer_cell_px` | `[10, 20]` | terminal cell size in pixels, used to size image previews |
 | `g:explorer_finder` | `'popup'` | `'popup'` or `'fzf'` |
 | `g:explorer_activity_bar` | `1` | VSCode-style activity bar |
+| `g:explorer_tabs` | `1` | buffer tabs in the tabline |
 | `g:explorer_prs_width` | `36` | Pull Requests sidebar width |
 | `g:explorer_grep` | `''` | command for the grep button (auto: Rg > Ag > vimgrep) |
 

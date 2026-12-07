@@ -58,6 +58,17 @@ def Highlights()
   hi default ExplorerFinderMatch  cterm=bold ctermfg=75 gui=bold guifg=#2aaaff
   hi default ExplorerFinderDir    ctermfg=243 guifg=#8b8b8b
   hi default ExplorerFinderSel    ctermbg=24 guibg=#04395e
+
+  # buffer tabs (the active tab's colours follow Normal, see tabs.vim)
+  hi default ExplorerTab           ctermfg=245 ctermbg=234 guifg=#9d9d9d guibg=#181818
+  hi default ExplorerTabDir        ctermfg=242 ctermbg=234 guifg=#6e6e6e guibg=#181818
+  hi default ExplorerTabClose      ctermfg=240 ctermbg=234 guifg=#5a5a5a guibg=#181818
+  hi default ExplorerTabModified   ctermfg=250 ctermbg=234 guifg=#cccccc guibg=#181818
+  hi default ExplorerTabModifiedActive ctermfg=255 ctermbg=235 guifg=#ffffff guibg=#1f1f1f
+  hi default ExplorerTabSep        ctermfg=236 ctermbg=234 guifg=#2b2b2b guibg=#181818
+  hi default ExplorerTabMore       ctermfg=244 ctermbg=234 guifg=#858585 guibg=#181818
+  hi default ExplorerTabFill       ctermbg=234 guibg=#181818
+  hi default ExplorerTabSidebar    ctermbg=234 guibg=#181818
   hi default ExplorerFinderInfo   ctermfg=241 guifg=#6e6e6e
 
   # Image previews: the placeholder's foreground colour *is* the image id
@@ -84,14 +95,30 @@ command! -nargs=?               ExplorerFind   explorer#finder#Open(<q-args>)
 command!                        ExplorerGrep   explorer#Grep()
 command! -nargs=? -complete=customlist,explorer#DockViews Dock explorer#dock#Show(<q-args>)
 command!                        DockToggle     explorer#dock#Toggle()
+command! -count=1               BufferNext     explorer#tabs#Next(<count>)
+command! -count=1               BufferPrev     explorer#tabs#Next(-<count>)
+command! -nargs=1               BufferGo       explorer#tabs#Go(<args>)
+command! -nargs=? -bang         BufferClose    explorer#tabs#Close(<q-args> == '' ? 0 : bufnr(<q-args>))
 
 nnoremap <silent> <Plug>(ExplorerToggle) <ScriptCmd>explorer#Toggle()<CR>
 nnoremap <silent> <Plug>(ExplorerFind)   <ScriptCmd>explorer#finder#Open()<CR>
 nnoremap <silent> <Plug>(ExplorerReveal) <ScriptCmd>explorer#Reveal()<CR>
 
+# buffer tabs: ]b / [b next/previous, <leader>1..9 jump, <leader>x close
+if get(g:, 'explorer_tabs', 1) && !get(g:, 'explorer_tabs_no_maps', 0)
+  nnoremap <silent> ]b <ScriptCmd>explorer#tabs#Next(v:count1)<CR>
+  nnoremap <silent> [b <ScriptCmd>explorer#tabs#Next(-v:count1)<CR>
+  for i in range(1, 9)
+    execute $'nnoremap <silent> <leader>{i} <ScriptCmd>explorer#tabs#Go({i})<CR>'
+  endfor
+  nnoremap <silent> <leader>x <ScriptCmd>explorer#tabs#Close()<CR>
+endif
+
 augroup ExplorerPlugin
   autocmd!
-  autocmd ColorScheme * Highlights() | explorer#icons#Reset()
+  autocmd ColorScheme * Highlights() | explorer#icons#Reset() | explorer#tabs#ResetColours()
   autocmd VimEnter * ++nested explorer#OnVimEnter()
+  # after other plugins (airline's tabline) have set 'tabline'
+  autocmd VimEnter * explorer#tabs#Setup()
   autocmd QuitPre * explorer#OnQuitPre()
 augroup END
