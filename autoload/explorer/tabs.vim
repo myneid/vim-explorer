@@ -139,9 +139,9 @@ enddef
 def LeftPad(): number
   var col = 0
   for info in getwininfo()->filter((_, i) => i.tabnr == tabpagenr())
-    const bt = getbufvar(info.bufnr, '&buftype')
-    const editor = (bt == '' && !getwinvar(info.winid, '&winfixbuf'))
-      || bt =~ '^\(help\|terminal\|quickfix\)$'
+    # sidebars (activity bar, tree, git panel) keep a fixed width;
+    # everything else, diffs and help included, is the editor area
+    const editor = !getwinvar(info.winid, '&winfixwidth')
     if editor
       col = col == 0 ? info.wincol : min([col, info.wincol])
     endif
