@@ -39,7 +39,7 @@ nnoremap <silent> <C-p> :ExplorerFind<CR>
 nnoremap <silent> <leader>e :ExplorerReveal<CR>
 ```
 
-Icons pick a style automatically. In Wink (0.10.5 and later), kitty, Ghostty and WezTerm, which ship Nerd Font symbols built in, you get full file-type icons. In iTerm and Terminal you get a set built from plain Unicode symbols (`▸ ▾ ● ⌕ ↻`) that any font can draw, with a coloured dot for each file type. If your font is Nerd-patched, set `g:explorer_icons = 'nerd'` to force full icons.
+Icons pick a style automatically. In Blink builds with bundled Nerd Font symbols, Wink (0.10.5 and later), kitty, Ghostty and WezTerm, which ship Nerd Font symbols built in, you get full file-type icons. In iTerm and Terminal you get a set built from plain Unicode symbols (`▸ ▾ ● ⌕ ↻`) that any font can draw, with a coloured dot for each file type. If your font is Nerd-patched, set `g:explorer_icons = 'nerd'` to force full icons.
 
 Image previews use kitty's Unicode placeholders, so they also work inside tmux. They need `set -g allow-passthrough on` in your tmux.conf, and the outer terminal is detected through `tmux show-environment TERM_PROGRAM`.
 

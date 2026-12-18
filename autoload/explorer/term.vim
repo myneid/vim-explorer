@@ -37,7 +37,7 @@ enddef
 # Terminals that ship Nerd Font symbol glyphs built in (Wink since 0.10.5), so icons work with
 # any font. Elsewhere you need a patched font (set g:explorer_icons = 'nerd').
 export def HasNerdGlyphs(): bool
-  return index(['kitty', 'ghostty', 'wezterm', 'wink'], Program()) >= 0
+  return index(['kitty', 'ghostty', 'wezterm', 'wink', 'blink', 'blinkshell'], Program()) >= 0
 enddef
 
 # Wrap an escape sequence so tmux forwards it to the outer terminal
